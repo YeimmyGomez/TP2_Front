@@ -738,3 +738,162 @@ button.sticker.sin-confirmar:hover { background: var(--amarillo); color: var(--t
   .osd-derecha { right: 12px; top: 12px; gap: 8px; }
   .osd-fecha { left: 12px; bottom: 12px; }
 }
+
+/* Carnet de socio con estadísticas (arriba de Mi lista) */
+.carnet-socio { margin: 20px 0 8px; max-width: 720px; }
+.carnet-socio-datos { grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; }
+.carnet-rango { margin: 0; padding: 4px 10px; font: .75rem "Press Start 2P", monospace; line-height: 1.5; color: var(--tinta); background: var(--amarillo); border-radius: 4px; box-shadow: 2px 2px 0 var(--rosa); text-align: center; max-width: 180px; }
+.carnet-plegar .icono { transition: transform var(--t); }
+.carnet-plegar.abierto .icono { transform: rotate(180deg); }
+.carnet-estadisticas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 16px; margin: 0; padding: 14px 16px 16px; }
+.carnet-estadisticas > div { display: grid; align-content: start; gap: 2px; padding: 8px 10px; border: 2px solid rgba(244,235,217,.25); border-radius: var(--radio); background: rgba(0,0,0,.18); }
+.carnet-estadisticas dt { font: .7rem "Space Mono", monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--cian); }
+.carnet-estadisticas dd { margin: 0; font: 1.2rem "Bungee", sans-serif; color: var(--amarillo); overflow-wrap: anywhere; }
+.carnet-estadisticas dd.carnet-detalle { font: .75rem "Space Mono", monospace; color: var(--texto); opacity: .75; }
+.carnet-ancho { grid-column: 1 / -1; }
+.carnet-ancho dd:not(.carnet-detalle) { font-size: 1rem; color: var(--texto); }
+@media (min-width: 640px) { .carnet-estadisticas { grid-template-columns: repeat(4, 1fr); } .carnet-ancho { grid-column: span 2; } }
+@media (max-width: 480px) { .carnet-socio-datos { grid-template-columns: 1fr auto; } .carnet-rango { grid-column: 1 / -1; grid-row: 2; justify-self: start; max-width: none; } }
+
+/* Ordenar y filtrar Mi lista */
+.orden-lista { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; margin: 14px 0 4px; }
+.orden-select { display: grid; gap: 4px; margin: 0; }
+.orden-select .etiqueta { color: var(--cian); text-transform: uppercase; letter-spacing: .12em; }
+.orden-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.orden-resumen { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* Avatar del socio */
+.avatar { display: inline-grid; place-items: center; overflow: hidden; width: 64px; height: 64px; border: 2px solid var(--texto); border-radius: var(--radio); background: var(--fondo); flex-shrink: 0; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.avatar-club .icono { width: 60%; height: 60%; color: var(--tinta); }
+.avatar-club.c-cian { background: var(--cian); }
+.avatar-club.c-amarillo { background: var(--amarillo); }
+.avatar-club.c-rojo { background: var(--rojo); }
+.avatar-club.c-rosa { background: var(--rosa); }
+.avatar-club.c-azul { background: var(--azul); }
+.avatar-club.c-azul .icono { color: var(--texto); }
+.avatar-club.c-violeta { background: #7b4bd6; }
+.avatar-club.c-violeta .icono { color: var(--texto); }
+.avatar-mini { width: 28px; height: 28px; border-width: 2px; border-radius: 4px; vertical-align: middle; margin-right: 8px; }
+.saludo { display: inline-flex; align-items: center; }
+
+.carnet-socio-datos { grid-template-columns: auto 1fr auto auto; }
+.carnet-foto { position: relative; padding: 0; background: none; border: 0; cursor: pointer; border-radius: var(--radio); }
+.carnet-foto .avatar { width: 72px; height: 88px; box-shadow: 3px 3px 0 var(--rosa); transition: transform var(--t); }
+.carnet-foto:hover .avatar, .carnet-foto:focus-visible .avatar { transform: rotate(-3deg) scale(1.05); }
+.carnet-foto-editar { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--amarillo); color: var(--tinta); border: 2px solid var(--tinta); }
+.carnet-foto-editar .icono { width: 14px; height: 14px; }
+@media (max-width: 480px) { .carnet-socio-datos { grid-template-columns: auto 1fr auto; } .carnet-rango { grid-column: 1 / -1; } }
+
+/* Ventana para elegir avatar (estilo perfiles de streaming) */
+.elegir-avatar { text-align: center; }
+.elegir-avatar .titulo { font-family: "Press Start 2P", monospace; font-size: clamp(1rem, 4vw, 1.4rem); line-height: 1.4; margin: 8px 30px 6px; }
+.avatar-seccion { margin: 22px 0 10px; font-size: 1rem; color: var(--amarillo); text-align: left; }
+.avatar-grilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px; }
+.avatar-opcion { display: grid; justify-items: center; gap: 6px; width: 100%; padding: 6px; background: none; border: 0; color: var(--texto); cursor: pointer; }
+.avatar-opcion .avatar { width: 84px; height: 84px; transition: transform var(--t), border-color var(--t), box-shadow var(--t); }
+.avatar-opcion:hover .avatar, .avatar-opcion:focus-visible .avatar { transform: scale(1.08); border-color: var(--cian); box-shadow: 0 0 0 3px var(--cian); }
+.avatar-opcion.elegido .avatar { border-color: var(--amarillo); box-shadow: 0 0 0 3px var(--amarillo); }
+.avatar-nombre { font: .72rem/1.2 "Space Mono", monospace; opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Favoritas dentro del carnet */
+.carnet-ver-favoritas { display: inline-flex; align-items: baseline; gap: 8px; padding: 0; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
+.carnet-ver-favoritas .carnet-detalle { font: 700 .75rem "Space Mono", monospace; color: var(--cian); text-decoration: underline; text-underline-offset: 3px; }
+.carnet-favoritas:has(.activo) { border-color: var(--rosa); }
+.carnet-lista-favoritas { padding: 0 16px 16px; }
+.carnet-lista-favoritas h3 { color: var(--rosa); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 10px; }
+.carnet-lista-favoritas ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px; }
+.carnet-lista-favoritas li { display: grid; gap: 4px; align-content: start; }
+.favorita-tapa { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border: 2px solid var(--texto); border-radius: 4px; }
+.favorita-titulo { margin: 0; font-weight: 700; font-size: .85rem; line-height: 1.2; }
+.carnet-lista-favoritas .etiqueta { font-size: .7rem; opacity: .75; }
+
+/* ===== ¿Qué veo hoy? como cinta de película antigua ===== */
+.cinta-pelicula { --cuadro: 92px; --hueco: 14px; position: relative; overflow: hidden; padding: 24px 0; background: #17100a; border-radius: 6px; box-shadow: inset 0 0 30px rgba(0,0,0,.9), 4px 4px 0 var(--tinta);
+  /* Perforaciones del celuloide (arriba y abajo) */
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 10px, rgba(244,235,217,.85) 10px 22px, transparent 22px 32px),
+    repeating-linear-gradient(90deg, transparent 0 10px, rgba(244,235,217,.85) 10px 22px, transparent 22px 32px);
+  background-size: 100% 9px, 100% 9px; background-position: 0 7px, 0 calc(100% - 7px); background-repeat: no-repeat; }
+/* ("rodando" y no "girando": .girando ya es el ícono de carga) */
+/* Una sola tira larga: se corre con transform para que el cuadro "--pos" quede en el centro */
+.cinta-cuadros { list-style: none; margin: 0; padding: 0; position: relative; left: 50%; display: flex; gap: var(--hueco); width: max-content;
+  transform: translateX(calc(-1 * (var(--pos) * (var(--cuadro) + var(--hueco)) + var(--cuadro) / 2))); }
+.cinta-pelicula.rodando .cinta-cuadros { transition: transform 3.2s cubic-bezier(.12, .7, .18, 1); }
+.cuadro { flex: 0 0 var(--cuadro); aspect-ratio: 2 / 3; padding: 4px; background: #2a1d12; border: 2px solid #3c2a19; border-radius: 3px; transition: transform var(--t), border-color var(--t), box-shadow var(--t); }
+.cuadro-tapa { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; filter: sepia(.7) brightness(.55) contrast(1.1); transition: filter var(--t); }
+.cuadro-tapa.tapa-generica { padding: 6px 4px; font-size: .55rem; }
+.cinta-pelicula.rodando .cuadro-tapa { filter: sepia(.45) brightness(.8); }
+.cuadro.centro { position: relative; z-index: 1; border-color: var(--amarillo); box-shadow: 0 0 0 2px var(--tinta), 0 0 22px rgba(255,210,63,.45); transform: scale(1.08); }
+.cuadro.centro .cuadro-tapa { filter: none; }
+.cinta-pelicula.ganadora .cuadro.centro { animation: destello 700ms ease-out; }
+/* Haz de luz del proyector en el centro y bordes en sombra */
+.cinta-luz { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse calc(var(--cuadro) * 1.1) 75% at 50% 50%, rgba(255,240,200,.16), transparent 70%),
+    linear-gradient(90deg, rgba(0,0,0,.85), transparent 22%, transparent 78%, rgba(0,0,0,.85)); }
+/* Marco fijo del proyector: muestra dónde va a frenar */
+.cinta-marco { position: absolute; top: 14px; bottom: 14px; left: 50%; width: calc(var(--cuadro) * 1.08 + 12px); transform: translateX(-50%); border: 2px dashed rgba(255,210,63,.55); border-radius: 6px; pointer-events: none; }
+.cinta-pelicula.vacia { padding: 40px 16px; }
+.cinta-mensaje { margin: 0; text-align: center; font: .8rem "Space Mono", monospace; color: var(--cian); }
+.cinta-rotulo { min-height: 1.5em; margin: 10px 0 0; text-align: center; font: 1rem/1.3 "Bungee", sans-serif; color: var(--amarillo); text-shadow: 0 0 10px rgba(255,210,63,.5); overflow-wrap: anywhere; }
+@media (max-width: 480px) { .cinta-pelicula { --cuadro: 70px; --hueco: 10px; } }
+
+/* ===== Carnet de socio con estética de película antigua ===== */
+.carnet-socio { --celuloide: #17100a; --cuadro-fondo: #2a1d12; --cuadro-borde: #3c2a19; --sepia: #e8d5a8;
+  --perforaciones: repeating-linear-gradient(90deg, transparent 0 10px, rgba(244,235,217,.85) 10px 22px, transparent 22px 32px);
+  background: var(--celuloide); box-shadow: 6px 6px 0 var(--amarillo); }
+/* Cabecera: tira con perforaciones arriba y la bobina girando */
+.carnet-socio .carnet-cabecera { position: relative; padding-top: 24px; background: linear-gradient(110deg, #2a1608, #4a2a12 55%, #6b3a17);
+  border-bottom: 3px solid var(--cuadro-borde); }
+.carnet-socio .carnet-cabecera::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 9px; background: var(--perforaciones); }
+.carnet-socio .carnet-cabecera .etiqueta { color: var(--sepia); }
+.carnet-socio .carnet-holograma { display: none; }
+.bobina { position: relative; width: 54px; height: 54px; flex-shrink: 0; border-radius: 50%; animation: girarBobina 8s linear infinite;
+  background:
+    radial-gradient(circle at 50% 50%, #3a3a3a 0 5px, #9a9a9a 5px 8px, transparent 8px),
+    radial-gradient(circle at 50% 22%, var(--celuloide) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 50% 78%, var(--celuloide) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 24% 36%, var(--celuloide) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 76% 36%, var(--celuloide) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 24% 64%, var(--celuloide) 0 7px, transparent 7.5px),
+    radial-gradient(circle at 76% 64%, var(--celuloide) 0 7px, transparent 7.5px),
+    radial-gradient(circle, #c9c9c9 0 60%, #8d8d8d 61% 66%, #d9d9d9 67% 100%);
+  box-shadow: 0 0 0 3px #1b1b1b, 3px 3px 0 3px var(--rosa); }
+@keyframes girarBobina { to { transform: rotate(360deg); } }
+/* Datos del socio: la foto es un cuadro de película */
+.carnet-socio .carnet-datos { background: var(--celuloide); border-bottom: 0; }
+.carnet-socio .carnet-datos .etiqueta { color: var(--sepia); }
+.carnet-socio .carnet-numero { color: var(--amarillo); }
+.carnet-socio .carnet-foto { padding: 5px; background: var(--cuadro-fondo); border: 2px solid var(--cuadro-borde); border-radius: 3px; }
+.carnet-socio .carnet-foto .avatar { border: 0; border-radius: 2px; box-shadow: none; }
+/* Estadísticas: una tira de celuloide, cada dato en su cuadro */
+.carnet-socio .carnet-estadisticas { position: relative; margin: 0; padding: 26px 14px; background: var(--celuloide);
+  background-image: var(--perforaciones), var(--perforaciones); background-size: 100% 9px, 100% 9px;
+  background-position: 0 8px, 0 calc(100% - 8px); background-repeat: no-repeat; border-top: 2px dashed rgba(232,213,168,.25); }
+.carnet-socio .carnet-estadisticas > div { background: var(--cuadro-fondo); border: 2px solid var(--cuadro-borde); border-radius: 3px; box-shadow: inset 0 0 18px rgba(0,0,0,.55); }
+.carnet-socio .carnet-estadisticas dt { color: var(--sepia); }
+.carnet-socio .carnet-favoritas:has(.activo) { border-color: var(--amarillo); }
+/* Favoritas: otra tira de película que se desliza de costado */
+.carnet-socio .carnet-lista-favoritas { padding: 0 0 16px; background: var(--celuloide); }
+.carnet-socio .carnet-lista-favoritas h3 { padding: 0 16px; color: var(--amarillo); }
+.carnet-socio .carnet-lista-favoritas ul { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 26px 16px;
+  background-image: var(--perforaciones), var(--perforaciones); background-size: 100% 9px, 100% 9px;
+  background-position: 0 8px, 0 calc(100% - 8px); background-repeat: no-repeat; background-attachment: local; }
+.carnet-socio .carnet-lista-favoritas li { flex: 0 0 120px; scroll-snap-align: start; padding: 5px; background: var(--cuadro-fondo); border: 2px solid var(--cuadro-borde); border-radius: 3px; }
+.carnet-socio .favorita-tapa { border: 0; filter: sepia(.25); transition: filter var(--t); }
+.carnet-socio .carnet-lista-favoritas li:hover .favorita-tapa { filter: none; }
+.carnet-socio .carnet-lista-favoritas .etiqueta { color: var(--sepia); }
+.carnet-socio .carnet-lista-favoritas .vacio { padding: 16px; }
+/* Que la tira de favoritas no estire el carnet (se desliza adentro) */
+.carnet-socio { grid-template-columns: minmax(0, 1fr); }
+/* Carnet a todo el ancho; en pantallas grandes, datos a la izquierda y estadísticas a la derecha */
+.carnet-socio { max-width: none; }
+@media (min-width: 900px) {
+  .carnet-socio { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
+  .carnet-socio .carnet-cabecera, .carnet-socio .carnet-lista-favoritas { grid-column: 1 / -1; }
+  .carnet-socio .carnet-socio-datos { grid-template-columns: auto 1fr auto; align-content: center; border-right: 2px dashed rgba(232,213,168,.25); }
+  .carnet-socio .carnet-socio-datos .carnet-rango { grid-column: 2; grid-row: 2; justify-self: start; }
+  .carnet-socio .carnet-estadisticas { border-top: 0; }
+  /* Con las estadísticas plegadas, los datos ocupan todo el ancho */
+  .carnet-socio:not(:has(.carnet-estadisticas)) .carnet-socio-datos { grid-column: 1 / -1; border-right: 0; }
+}

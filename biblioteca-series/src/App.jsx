@@ -37,6 +37,8 @@ import Pie from "./components/Pie";
 import AvisoInvitado from "./components/AvisoInvitado";
 import BotonSonido from "./components/BotonSonido";
 import BotonMusica from "./components/BotonMusica";
+import Avatar from "./components/Avatar";
+import { useAvatar } from "./utils/avatar";
 import { sonarTicket, sonarCorazon, sonarEstrellas, sonarQuitar, sonarError } from "./utils/sonidos";
 
 import {
@@ -83,6 +85,7 @@ export default function App() {
   const [cargando, setCargando] = useState(true);
   const [uidCargado, setUidCargado] = useState(null);
   const [mensaje, setMensaje] = useState(null);
+  const avatar = useAvatar(perfil?.uid);
 
   // Los mensajes se cierran solos (los errores duran un poco más)
   useEffect(() => {
@@ -604,8 +607,15 @@ export default function App() {
       <MiLista
         items={miLista.map((i) => {
           const serie = series.find((s) => s.id === i.id);
-          return { ...i, poster: i.poster || serie?.poster || null, tipo: serie?.tipo || null };
+          return {
+            ...i,
+            poster: i.poster || serie?.poster || null,
+            tipo: serie?.tipo || null,
+            genero: serie?.genero || null,
+            anio: serie?.anio || null,
+          };
         })}
+        perfil={perfil}
         onVista={onMarcarVista}
         onQuitar={onQuitar}
         onCalificar={onCalificar}
@@ -654,6 +664,7 @@ export default function App() {
       {perfil && (
         <div className="sesion">
           <p className="saludo">
+            <Avatar avatar={avatar} className="avatar-mini" />
             {perfil.invitado ? "Hola, invitado" : `Hola, ${perfil.nombre}`}
           </p>
           {perfil.invitado && !mostrarVincular && (

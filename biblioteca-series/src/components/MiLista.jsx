@@ -5,6 +5,7 @@ import Estrellas from "./Estrellas";
 import Corazon from "./Corazon";
 import { sonarVhs } from "../utils/sonidos";
 import QueVeoHoy from "./QueVeoHoy";
+import CarnetSocio from "./CarnetSocio";
 import { nombreTipo } from "../utils/tipo";
 
 const DURACION_RANURA = 750; // ms: lo que tarda la cinta en entrar por la ranura
@@ -17,8 +18,39 @@ function formatearFecha(fecha) {
   return f ? f.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "--/--/--";
 }
 const comoNumero = (fecha) => (fecha?.toMillis ? fecha.toMillis() : fecha instanceof Date ? fecha.getTime() : 0);
+// El año puede venir como "2019" o "2019–2022" (series): se toma el primero
+const anioNumero = (i) => parseInt(i.anio, 10) || 0;
 
-export default function MiLista({ items, onVista, onQuitar, onCalificar, onFavorito, onAbrirFicha }) {
+// Opciones de orden para cada pestaña (la primera es la de siempre)
+const ORDENES = {
+  porVer: [
+    { id: "recientes", texto: "Agregadas recientemente" },
+    { id: "antiguas", texto: "Agregadas hace más tiempo" },
+    { id: "titulo", texto: "Título (A–Z)" },
+    { id: "anio", texto: "Año (más nuevas primero)" },
+  ],
+  vistas: [
+    { id: "recientes", texto: "Vistas recientemente" },
+    { id: "puntaje", texto: "Mejor puntuadas" },
+    { id: "titulo", texto: "Título (A–Z)" },
+    { id: "anio", texto: "Año (más nuevas primero)" },
+  ],
+};
+
+function ordenar(lista, orden) {
+  const copia = [...lista];
+  if (orden === "antiguas") return copia.sort((a, b) => comoNumero(a.fecha) - comoNumero(b.fecha));
+  if (orden === "titulo") return copia.sort((a, b) => a.titulo.localeCompare(b.titulo, "es"));
+  if (orden === "anio") return copia.sort((a, b) => anioNumero(b) - anioNumero(a));
+  if (orden === "puntaje") return copia.sort((a, b) => (b.calificacion || 0) - (a.calificacion || 0));
+  return copia.sort((a, b) => comoNumero(b.fecha) - comoNumero(a.fecha)); // "recientes"
+}
+
+function filtrar(lista, { tipo, soloFavoritas }) {
+  return lista.filter((i) => (tipo === "todo" || i.tipo === tipo) && (!soloFavoritas || i.favorito));
+}
+
+export default function MiLista({ items, perfil, onVista, onQuitar, onCalificar, onFavorito, onAbrirFicha }) {
   const [reciente, setReciente] = useState(null);
   const [cayendo, setCayendo] = useState(null);
 
@@ -38,6 +70,15 @@ export default function MiLista({ items, onVista, onQuitar, onCalificar, onFavor
   const [cantPorVer, setCantPorVer] = useState(PAGINA_POR_VER);
   const [cantVistas, setCantVistas] = useState(PAGINA_VISTAS);
 
+  // Orden y filtros: cada pestaña recuerda su propio orden
+  const [orden, setOrden] = useState({ porVer: "recientes", vistas: "recientes" });
+  const [filtro, setFiltro] = useState({ tipo: "todo", soloFavoritas: false });
+  const porVerMostradas = ordenar(filtrar(porVer, filtro), orden.porVer);
+  const vistasMostradas = ordenar(filtrar(vistas, filtro), orden.vistas);
+  const hayFiltro = filtro.tipo !== "todo" || filtro.soloFavoritas;
+  const totalPestana = pestana === "porVer" ? porVer.length : vistas.length;
+  const mostradasPestana = pestana === "porVer" ? porVerMostradas.length : vistasMostradas.length;
+
   // Primero la animación de la ranura; después se guarda en Firebase
   const marcar = (i) => {
     if (cayendo) return;
@@ -52,6 +93,8 @@ export default function MiLista({ items, onVista, onQuitar, onCalificar, onFavor
 
   return (
     <>
+      <CarnetSocio items={items} perfil={perfil} onAbrirFicha={onAbrirFicha} />
+
       <div className="pestanas mi-lista-pestanas" role="tablist" aria-label="Secciones de Mi lista">
         <span className={`pestanas-indicador ${pestana === "vistas" ? "derecha" : ""}`} aria-hidden="true" />
         <button type="button" role="tab" id="tab-porver" aria-controls="panel-mi-lista"
@@ -65,6 +108,46 @@ export default function MiLista({ items, onVista, onQuitar, onCalificar, onFavor
       </div>
 
       <div id="panel-mi-lista" role="tabpanel" aria-labelledby={pestana === "porVer" ? "tab-porver" : "tab-vistas"}>
+      {totalPestana > 1 && (
+        <div className="orden-lista" role="group" aria-label="Ordenar y filtrar">
+          <label className="orden-select">
+            <span className="etiqueta">Ordenar por</span>
+            <select
+              value={orden[pestana]}
+              onChange={(e) => setOrden((o) => ({ ...o, [pestana]: e.target.value }))}
+            >
+              {ORDENES[pestana].map((op) => (
+                <option key={op.id} value={op.id}>{op.texto}</option>
+              ))}
+            </select>
+          </label>
+          <div className="orden-chips">
+            {[
+              { id: "todo", texto: "Todo" },
+              { id: "movie", texto: "Películas" },
+              { id: "series", texto: "Series" },
+            ].map((t) => (
+              <button key={t.id} type="button" className={`chip ${filtro.tipo === t.id ? "activo" : ""}`}
+                aria-pressed={filtro.tipo === t.id} onClick={() => setFiltro((f) => ({ ...f, tipo: t.id }))}>
+                {t.texto}
+              </button>
+            ))}
+            <button type="button" className={`chip ${filtro.soloFavoritas ? "activo" : ""}`}
+              aria-pressed={filtro.soloFavoritas}
+              onClick={() => setFiltro((f) => ({ ...f, soloFavoritas: !f.soloFavoritas }))}>
+              ♥ Favoritas
+            </button>
+          </div>
+          {hayFiltro && (
+            <p className="etiqueta orden-resumen" aria-live="polite">
+              Mostrando {mostradasPestana} de {totalPestana}
+              <button type="button" className="btn-texto" onClick={() => setFiltro({ tipo: "todo", soloFavoritas: false })}>
+                Quitar filtros
+              </button>
+            </p>
+          )}
+        </div>
+      )}
       {pestana === "porVer" && (
       <>
       {porVer.length > 0 && <QueVeoHoy items={porVer} onAbrirFicha={onAbrirFicha} />}
@@ -81,9 +164,11 @@ export default function MiLista({ items, onVista, onQuitar, onCalificar, onFavor
 
         {porVer.length === 0 ? (
           <p className="vacio">No tenés nada pendiente. Guardá pelis o series desde el Inicio o desde Buscar.</p>
+        ) : porVerMostradas.length === 0 ? (
+          <p className="vacio">Ninguna coincide con el filtro.</p>
         ) : (
           <ul className="estante">
-            {porVer.slice(0, cantPorVer).map((i) => (
+            {porVerMostradas.slice(0, cantPorVer).map((i) => (
               <li className={`caratula cinta ${cayendo === i.id ? "a-la-ranura" : ""}`} key={i.id}>
                 <div className="cinta-contenido">
                   <div className={`caratula-cuerpo ${i.poster ? "con-tapa" : ""}`}>
@@ -117,9 +202,9 @@ export default function MiLista({ items, onVista, onQuitar, onCalificar, onFavor
             ))}
           </ul>
         )}
-        {porVer.length > cantPorVer && (
+        {porVerMostradas.length > cantPorVer && (
           <button type="button" className="btn ver-mas-lista" onClick={() => setCantPorVer((n) => n + PAGINA_POR_VER)}>
-            Ver más ({porVer.length - cantPorVer})
+            Ver más ({porVerMostradas.length - cantPorVer})
           </button>
         )}
         <div className="mostrador-frente" aria-hidden="true" />
@@ -139,9 +224,11 @@ export default function MiLista({ items, onVista, onQuitar, onCalificar, onFavor
 
           {vistas.length === 0 ? (
             <p className="recibo-vacio">Todavía no marcaste ninguna como vista.</p>
+          ) : vistasMostradas.length === 0 ? (
+            <p className="recibo-vacio">Ninguna coincide con el filtro.</p>
           ) : (
             <ol className="recibo-lista">
-              {vistas.slice(0, cantVistas).map((i, n) => (
+              {vistasMostradas.slice(0, cantVistas).map((i, n) => (
                 <li className={`recibo-fila ${i.id === reciente ? "nueva" : ""}`} key={i.id}>
                   <span className="recibo-num">{String(n + 1).padStart(2, "0")}</span>
                   <TapaBoton serie={i} onAbrir={onAbrirFicha} className="recibo-tapa" />
@@ -170,9 +257,9 @@ export default function MiLista({ items, onVista, onQuitar, onCalificar, onFavor
               ))}
             </ol>
           )}
-          {vistas.length > cantVistas && (
+          {vistasMostradas.length > cantVistas && (
             <button type="button" className="btn-texto ver-mas-recibo" onClick={() => setCantVistas((n) => n + PAGINA_VISTAS)}>
-              Ver más ({vistas.length - cantVistas})
+              Ver más ({vistasMostradas.length - cantVistas})
             </button>
           )}
 

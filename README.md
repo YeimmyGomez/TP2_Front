@@ -6,8 +6,34 @@ y ese título se suma al catálogo compartido del club.
 
 Trabajo Práctico 2 – Desarrollo Frontend II (UADE) · Bertolo, Rocío · Gómez, Yeimmy
 
-- **App publicada:** <https://reel-club-tau.vercel.app>
-- **Repositorio:** <https://github.com/Rociob03/TP2_Front>
+**Entrega final (individual) – Gómez, Yeimmy:** este repositorio es un fork del TP2 original, con todo su historial.
+Las mejoras del final están en la sección [Versión 10 – Entrega final](#versión-10--entrega-final).
+
+| | App publicada | Repositorio |
+|---|---|---|
+| **Entrega final** | <https://reel-club-yeimmy.vercel.app/> | <https://github.com/YeimmyGomez/TP2_Front> |
+| TP2 original | <https://reel-club-tau.vercel.app> | <https://github.com/Rociob03/TP2_Front> |
+
+## Versión 10 – Entrega final
+
+Mejoras agregadas para el final (Yeimmy Gómez):
+
+- **Efectos de sonido retro** en las interacciones, hechos con la Web Audio API (sin archivos de audio):
+  impresora y "ding" al guardar un título (ticket), cassette entrando en la videocasetera en *¡Ya la vi!*,
+  una nota más aguda cuanto mayor es la calificación, dos notas al marcar favorita, nota que baja al quitar,
+  "bzzt" en los errores y tics y "ta-da" en la ruleta de *¿Qué veo hoy?*.
+- **Música de fondo original** estilo banda sonora épica de películas (bronces, cuerdas, timbales y redoblante
+  de marcha), compuesta con código. Suena muy bajito, solo con la sesión iniciada, empieza después del primer clic
+  (los navegadores bloquean el audio automático) y se pausa al cambiar de pestaña.
+- **Botones para silenciar los sonidos y apagar la música**, con la preferencia guardada en el navegador (`localStorage`).
+- **Carnet de socio con estadísticas** arriba de *Mi lista*: vistas (películas y series), por ver, promedio de estrellas,
+  favoritas, género favorito, mejor calificada, fecha de alta y un rango según cuántas viste
+  (de *Socio/a nuevo/a* a *Leyenda del videoclub*). Todo se calcula con los datos que ya están en Firestore.
+- **Ordenar y filtrar Mi lista**: por fecha, título, año o puntaje, y filtros por tipo (películas o series) y favoritas.
+- **Avatar del socio** al estilo de los perfiles de las plataformas de streaming (*¿Quién está mirando?*): se elige tocando
+  la foto del carnet, entre los pósters de las películas de tu lista o avatares propios del club por género.
+  Se guarda en el navegador, uno por cuenta, y aparece también junto al saludo.
+- **Ver tus favoritas desde el carnet**: al tocar *Favoritas* se despliegan todas (de *Por ver* y de *Vistas*) con su póster.
 
 ## Funcionalidades
 
@@ -53,12 +79,15 @@ biblioteca-series/
 └── src/
     ├── firebase.js          # Conexión con Firebase
     ├── App.jsx              # Estado general y operaciones
+    ├── utils/
+    │   ├── sonidos.js       # Efectos de sonido retro (Web Audio API) y botón de silencio
+    │   └── musica.js        # Música de fondo compuesta con código
     ├── services/
     │   ├── series.js        # Catálogo compartido del club (colección "series")
     │   ├── miLista.js       # Lista personal (usuarios/{uid}/miLista)
     │   ├── tmdb.js          # Estrenos, búsquedas y plataformas (pide a /api/tmdb)
     │   └── omdb.js          # Datos de IMDb (pide a /api/omdb)
-    └── components/          # Interfaz (formulario, tarjetas, inicio, mensajes...)
+    └── components/          # Interfaz (formulario, tarjetas, inicio, mensajes, carnet de socio...)
 ```
 
 ## Datos guardados en Firestore
@@ -73,7 +102,7 @@ biblioteca-series/
 Requisitos: [Node.js](https://nodejs.org/) 18 o superior.
 
 ```bash
-git clone https://github.com/Rociob03/TP2_Front.git
+git clone https://github.com/YeimmyGomez/TP2_Front.git
 cd TP2_Front/biblioteca-series
 npm install
 ```

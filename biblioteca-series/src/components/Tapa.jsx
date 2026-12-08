@@ -3,7 +3,7 @@ import { useState } from "react";
 // Póster de IMDb. Si no hay (o la imagen falla):
 // - con generica=true muestra una carátula VHS armada con el título
 // - si no, no muestra nada
-export default function Tapa({ serie, className = "tapa", generica = false }) {
+export default function Tapa({ serie, className = "tapa", generica = false, carga = "lazy" }) {
   const [fallo, setFallo] = useState(false);
 
   if (serie.poster && !fallo) {
@@ -12,7 +12,7 @@ export default function Tapa({ serie, className = "tapa", generica = false }) {
         className={className}
         src={serie.poster}
         alt={`Póster de ${serie.titulo}`}
-        loading="lazy"
+        loading={carga}
         onError={() => setFallo(true)}
       />
     );
