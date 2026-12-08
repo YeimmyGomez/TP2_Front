@@ -1,5 +1,5 @@
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase";
 
@@ -38,7 +38,10 @@ import AvisoInvitado from "./components/AvisoInvitado";
 import BotonSonido from "./components/BotonSonido";
 import BotonMusica from "./components/BotonMusica";
 import Avatar from "./components/Avatar";
-import { useAvatar } from "./utils/avatar";
+import { useAvatar, sincronizarAvatar } from "./utils/avatar";
+import useListaCompartida from "./hooks/useListaCompartida";
+import CompartirLista from "./components/CompartirLista";
+import ListaCompartida from "./components/ListaCompartida";
 import { sonarTicket, sonarCorazon, sonarEstrellas, sonarQuitar, sonarError } from "./utils/sonidos";
 
 import {
@@ -86,6 +89,13 @@ export default function App() {
   const [uidCargado, setUidCargado] = useState(null);
   const [mensaje, setMensaje] = useState(null);
   const avatar = useAvatar(perfil?.uid);
+  // Lista de otro socio abierta desde un link (?lista=uid)
+  const [idCompartida, setIdCompartida] = useState(() => new URLSearchParams(window.location.search).get("lista"));
+
+  // Al iniciar sesión, el avatar se trae de Firebase (así es el mismo en cualquier dispositivo)
+  useEffect(() => {
+    sincronizarAvatar(perfil?.uid);
+  }, [perfil?.uid]);
 
   // Los mensajes se cierran solos (los errores duran un poco más)
   useEffect(() => {
@@ -543,15 +553,44 @@ export default function App() {
 
   const irA = (id) => {
     setMostrarVincular(false);
+    salirDeListaCompartida();
     setVista(id);
   };
+
+  // Cerrar la lista compartida y volver a la app (se saca ?lista= de la dirección)
+  function salirDeListaCompartida() {
+    if (!idCompartida) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    setIdCompartida(null);
+  }
 
   const tab = (id) =>
     vista === id ? "btn tab activa" : "btn tab";
 
+  // Mi lista con los datos del catálogo que hacen falta (póster, tipo, género y año).
+  // useMemo: se recalcula solo si cambia la lista o el catálogo (así la copia compartida
+  // no se vuelve a guardar en cada render).
+  const miListaCompleta = useMemo(
+    () =>
+      miLista.map((i) => {
+        const serie = series.find((s) => s.id === i.id);
+        return {
+          ...i,
+          poster: i.poster || serie?.poster || null,
+          tipo: serie?.tipo || null,
+          genero: serie?.genero || null,
+          anio: serie?.anio || null,
+        };
+      }),
+    [miLista, series]
+  );
+  const compartida = useListaCompartida(perfil, miListaCompleta, avatar);
+
   // Mostrar la pantalla correspondiente
   const contenido =
-    !authListo ? (
+    idCompartida ? (
+      <ListaCompartida id={idCompartida} onSalir={salirDeListaCompartida} />
+    ) : !authListo ? (
       <Cargando />
     ) : !perfil ? (
       <AuthPanel onListo={onSesionLista} />
@@ -605,17 +644,20 @@ export default function App() {
       </>
     ) : (
       <MiLista
-        items={miLista.map((i) => {
-          const serie = series.find((s) => s.id === i.id);
-          return {
-            ...i,
-            poster: i.poster || serie?.poster || null,
-            tipo: serie?.tipo || null,
-            genero: serie?.genero || null,
-            anio: serie?.anio || null,
-          };
-        })}
+        items={miListaCompleta}
         perfil={perfil}
+        compartir={
+          <CompartirLista
+            invitado={perfil?.invitado}
+            compartida={compartida.compartida}
+            ocupado={compartida.ocupado}
+            link={compartida.link}
+            onCompartir={compartida.compartir}
+            onDejar={compartida.dejar}
+            onError={fallo}
+          />
+        }
+        onBuscar={() => irA("biblioteca")}
         onVista={onMarcarVista}
         onQuitar={onQuitar}
         onCalificar={onCalificar}

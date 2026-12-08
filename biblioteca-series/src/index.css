@@ -897,3 +897,46 @@ button.sticker.sin-confirmar:hover { background: var(--amarillo); color: var(--t
   /* Con las estadísticas plegadas, los datos ocupan todo el ancho */
   .carnet-socio:not(:has(.carnet-estadisticas)) .carnet-socio-datos { grid-column: 1 / -1; border-right: 0; }
 }
+
+/* ===== Estados vacíos ===== */
+.estante-vacio { display: grid; justify-items: center; gap: 10px; padding: 20px 8px 30px; text-align: center; }
+.estante-vacio .etiqueta { max-width: 420px; opacity: .8; }
+.estante-huecos { display: flex; gap: 12px; margin-bottom: 6px; }
+.hueco-vhs { width: 46px; height: 74px; border: 2px dashed rgba(244,235,217,.35); border-radius: 4px; background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255,255,255,.03) 6px 12px); }
+.hueco-vhs:nth-child(2) { transform: rotate(-4deg); }
+.hueco-vhs:nth-child(3) { transform: translateY(4px); }
+.cartel-vacio { margin: 0; padding: 6px 14px; font: clamp(.8rem, 3vw, 1rem)/1.5 "Press Start 2P", monospace; color: var(--rosa); border: 3px solid var(--rosa); border-radius: 6px;
+  text-shadow: 0 0 8px rgba(255,94,156,.7); box-shadow: 0 0 14px rgba(255,94,156,.35), inset 0 0 10px rgba(255,94,156,.25); animation: neonVacio 3s steps(1) infinite; }
+.cartel-vacio.chico { font-size: .75rem; color: var(--cian); border-color: var(--cian); text-shadow: 0 0 8px rgba(0,229,255,.7); box-shadow: 0 0 14px rgba(0,229,255,.3); animation: none; }
+@keyframes neonVacio { 0%, 92%, 96%, 100% { opacity: 1; } 94% { opacity: .45; } }
+.filtro-vacio { display: grid; justify-items: center; gap: 8px; padding: 24px 8px; text-align: center; }
+.filtro-vacio.en-recibo .cartel-vacio { color: var(--tinta); border-color: var(--tinta); text-shadow: none; box-shadow: none; }
+.recibo-vacio { display: grid; justify-items: center; gap: 6px; padding: 18px 0; }
+.recibo-vacio p { margin: 0; max-width: 360px; }
+.sello-vacio { font: 1rem "Bungee", sans-serif; color: #c92a37; border: 3px solid #c92a37; border-radius: 4px; padding: 2px 12px; transform: rotate(-6deg); opacity: .85; }
+
+/* ===== Compartir Mi lista ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.compartir { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 14px 0; padding: 14px 16px; box-shadow: 4px 4px 0 var(--cian); }
+.compartir > .icono { width: 28px; height: 28px; color: var(--cian); flex-shrink: 0; }
+.compartir-texto { flex: 1 1 260px; display: grid; gap: 4px; margin: 0; }
+.compartir-texto strong { font: 1rem "Bungee", sans-serif; color: var(--amarillo); }
+.compartir-texto .etiqueta { opacity: .8; }
+.compartir-link { display: flex; gap: 8px; margin-top: 6px; }
+.compartir-link input { flex: 1; min-width: 0; font: .85rem "Space Mono", monospace; }
+.compartir .btn-texto { display: inline-flex; align-items: center; gap: 6px; color: var(--rosa); }
+.compartir .btn-texto .icono { width: 16px; height: 16px; }
+
+/* ===== Lista compartida (vista de solo lectura) ===== */
+.lista-compartida { box-shadow: 6px 6px 0 var(--rosa); }
+.compartida-cabecera { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.compartida-cabecera .avatar { width: 72px; height: 72px; box-shadow: 3px 3px 0 var(--amarillo); }
+.compartida-cabecera .etiqueta { color: var(--cian); text-transform: uppercase; letter-spacing: .12em; }
+.compartida-estante { margin: 22px 0; }
+.compartida-estante .titulo { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; color: var(--amarillo); }
+.compartida-grilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 16px; }
+.compartida-grilla li { display: grid; gap: 4px; align-content: start; }
+.compartida-tapa { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border: 2px solid var(--texto); border-radius: 4px; }
+.compartida-titulo { margin: 0; font-weight: 700; font-size: .85rem; line-height: 1.2; }
+.compartida-fav { color: var(--rosa); }
+.lista-compartida .btn-grande { width: 100%; }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Trash, Clock, Eye } from "pixelarticons/react";
+import { Check, Trash, Clock, Eye, Search } from "pixelarticons/react";
 import TapaBoton from "./TapaBoton";
 import Estrellas from "./Estrellas";
 import Corazon from "./Corazon";
@@ -50,7 +50,36 @@ function filtrar(lista, { tipo, soloFavoritas }) {
   return lista.filter((i) => (tipo === "todo" || i.tipo === tipo) && (!soloFavoritas || i.favorito));
 }
 
-export default function MiLista({ items, perfil, onVista, onQuitar, onCalificar, onFavorito, onAbrirFicha }) {
+// Estante vacío: huecos de cintas VHS esperando y un cartel de videoclub
+function EstanteVacio({ onBuscar }) {
+  return (
+    <div className="estante-vacio">
+      <div className="estante-huecos" aria-hidden="true">
+        {[0, 1, 2, 3].map((n) => <span key={n} className="hueco-vhs" />)}
+      </div>
+      <p className="cartel-vacio">Todavía no alquilaste nada</p>
+      <p className="etiqueta">Guardá pelis o series desde el Inicio o desde Buscar y van a aparecer acá, sobre el mostrador.</p>
+      {onBuscar && (
+        <button type="button" className="btn primario" onClick={onBuscar}>
+          <Search className="icono" /> Buscar algo para ver
+        </button>
+      )}
+    </div>
+  );
+}
+
+// Ningún título coincide con los filtros elegidos
+function FiltroVacio({ onQuitarFiltros, enRecibo = false }) {
+  return (
+    <div className={`filtro-vacio ${enRecibo ? "en-recibo" : ""}`}>
+      <p className="cartel-vacio chico">Sin resultados en este estante</p>
+      <p className="etiqueta">Ningún título coincide con el filtro.</p>
+      <button type="button" className={enRecibo ? "btn-texto" : "btn"} onClick={onQuitarFiltros}>Quitar filtros</button>
+    </div>
+  );
+}
+
+export default function MiLista({ items, perfil, compartir, onBuscar, onVista, onQuitar, onCalificar, onFavorito, onAbrirFicha }) {
   const [reciente, setReciente] = useState(null);
   const [cayendo, setCayendo] = useState(null);
 
@@ -94,6 +123,7 @@ export default function MiLista({ items, perfil, onVista, onQuitar, onCalificar,
   return (
     <>
       <CarnetSocio items={items} perfil={perfil} onAbrirFicha={onAbrirFicha} />
+      {items.length > 0 && compartir}
 
       <div className="pestanas mi-lista-pestanas" role="tablist" aria-label="Secciones de Mi lista">
         <span className={`pestanas-indicador ${pestana === "vistas" ? "derecha" : ""}`} aria-hidden="true" />
@@ -163,9 +193,9 @@ export default function MiLista({ items, perfil, onVista, onQuitar, onCalificar,
         </div>
 
         {porVer.length === 0 ? (
-          <p className="vacio">No tenés nada pendiente. Guardá pelis o series desde el Inicio o desde Buscar.</p>
+          <EstanteVacio onBuscar={onBuscar} />
         ) : porVerMostradas.length === 0 ? (
-          <p className="vacio">Ninguna coincide con el filtro.</p>
+          <FiltroVacio onQuitarFiltros={() => setFiltro({ tipo: "todo", soloFavoritas: false })} />
         ) : (
           <ul className="estante">
             {porVerMostradas.slice(0, cantPorVer).map((i) => (
@@ -223,9 +253,12 @@ export default function MiLista({ items, perfil, onVista, onQuitar, onCalificar,
           </header>
 
           {vistas.length === 0 ? (
-            <p className="recibo-vacio">Todavía no marcaste ninguna como vista.</p>
+            <div className="recibo-vacio">
+              <p className="sello-vacio">SIN MOVIMIENTOS</p>
+              <p>Cuando toques <strong>¡Ya la vi!</strong> en una cinta de Por ver, se imprime acá.</p>
+            </div>
           ) : vistasMostradas.length === 0 ? (
-            <p className="recibo-vacio">Ninguna coincide con el filtro.</p>
+            <FiltroVacio enRecibo onQuitarFiltros={() => setFiltro({ tipo: "todo", soloFavoritas: false })} />
           ) : (
             <ol className="recibo-lista">
               {vistasMostradas.slice(0, cantVistas).map((i, n) => (

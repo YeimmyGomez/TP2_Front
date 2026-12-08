@@ -31,5 +31,20 @@ service cloud.firestore {
     match /usuarios/{uid}/miLista/{serieId} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+
+    // Perfil del socio (avatar): solo su dueño
+    match /usuarios/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Lista compartida por link: la puede leer cualquiera que tenga el link (sin iniciar sesión);
+    // solo su dueño la crea, la actualiza o la borra
+    match /compartidas/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                            && request.resource.data.items is list
+                            && request.resource.data.items.size() <= 500;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
   }
 }

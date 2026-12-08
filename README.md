@@ -32,8 +32,12 @@ Mejoras agregadas para el final (Yeimmy Gómez):
 - **Ordenar y filtrar Mi lista**: por fecha, título, año o puntaje, y filtros por tipo (películas o series) y favoritas.
 - **Avatar del socio** al estilo de los perfiles de las plataformas de streaming (*¿Quién está mirando?*): se elige tocando
   la foto del carnet, entre los pósters de las películas de tu lista o avatares propios del club por género.
-  Se guarda en el navegador, uno por cuenta, y aparece también junto al saludo.
+  Se guarda en Firestore (`usuarios/{uid}`), así es el mismo en cualquier dispositivo, y aparece también junto al saludo.
 - **Ver tus favoritas desde el carnet**: al tocar *Favoritas* se despliegan todas (de *Por ver* y de *Vistas*) con su póster.
+- **Compartir tu lista con un link** de solo lectura (`?lista=uid`): se guarda una copia en `compartidas/{uid}` que se
+  actualiza sola cuando cambia tu lista. Quien abre el link la ve sin iniciar sesión, y se puede dejar de compartir.
+- **Estados vacíos** con estética de videoclub: estante con huecos de cintas y cartel de neón, recibo "SIN MOVIMIENTOS"
+  y aviso cuando ningún título coincide con los filtros.
 
 ## Funcionalidades
 
@@ -95,6 +99,8 @@ biblioteca-series/
 | Colección | Campos |
 |---|---|
 | `series/{id}` | `titulo`, `genero`, `plataforma`, `creadaPor`, `vistas`, `confirmaciones`, `ultimaConfirmacion`, y de IMDb: `imdbID`, `poster`, `anio`, `rating`, `trama`, `tipo` |
+| `usuarios/{uid}` | `avatar` (`{ tipo: "poster", poster, titulo }` o `{ tipo: "club", id }`) |
+| `compartidas/{uid}` | `nombre`, `avatar`, `items` (copia resumida de Mi lista), `actualizada` |
 | `usuarios/{uid}/miLista/{serieId}` | `titulo`, `poster`, `estado` (`porVer` / `vista`), `fecha`, `calificacion` (½ a 5), `favorito` |
 
 ## Cómo ejecutarlo
@@ -131,7 +137,8 @@ Las reglas permiten:
 - Crear series solo con un título válido y a nombre propio.
 - Eliminar solo las series propias.
 - Sumar de a una vista al contador, sin modificar otros campos.
-- Leer y escribir la lista personal solo a su dueño.
+- Leer y escribir la lista personal y el perfil (avatar) solo a su dueño.
+- Leer una lista compartida a cualquiera que tenga el link; crearla, actualizarla o borrarla solo a su dueño.
 
 ## Despliegue en Vercel
 
