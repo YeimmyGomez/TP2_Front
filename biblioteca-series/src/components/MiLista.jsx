@@ -3,6 +3,7 @@ import { Check, Trash, Clock, Eye } from "pixelarticons/react";
 import TapaBoton from "./TapaBoton";
 import Estrellas from "./Estrellas";
 import Corazon from "./Corazon";
+import { sonarVhs } from "../utils/sonidos";
 import QueVeoHoy from "./QueVeoHoy";
 import { nombreTipo } from "../utils/tipo";
 
@@ -41,6 +42,7 @@ export default function MiLista({ items, onVista, onQuitar, onCalificar, onFavor
   const marcar = (i) => {
     if (cayendo) return;
     setCayendo(i.id);
+    sonarVhs();
     setTimeout(() => {
       setReciente(i.id);
       setCayendo(null);

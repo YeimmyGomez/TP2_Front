@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Shuffle, Play, Reload, Close, ChevronDown } from "pixelarticons/react";
 import TapaBoton from "./TapaBoton";
+import { sonarTic, sonarPremio } from "../utils/sonidos";
 
 const FILTROS = [
   { id: "todo", texto: "Cualquiera" },
@@ -34,6 +35,7 @@ export default function QueVeoHoy({ items, onAbrirFicha }) {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || candidatas.length === 1) {
       setMostrado(ganadora);
       setElegida(ganadora);
+      sonarPremio();
       return;
     }
 
@@ -52,6 +54,9 @@ export default function QueVeoHoy({ items, onAbrirFicha }) {
           if (ultima) {
             setGirando(false);
             setElegida(ganadora);
+            sonarPremio();
+          } else {
+            sonarTic();
           }
         }, espera)
       );

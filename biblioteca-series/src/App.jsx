@@ -35,6 +35,9 @@ import TicketAnimado from "./components/TicketAnimado";
 import FichaTmdb from "./components/FichaTmdb";
 import Pie from "./components/Pie";
 import AvisoInvitado from "./components/AvisoInvitado";
+import BotonSonido from "./components/BotonSonido";
+import BotonMusica from "./components/BotonMusica";
+import { sonarTicket, sonarCorazon, sonarEstrellas, sonarQuitar, sonarError } from "./utils/sonidos";
 
 import {
   Search,
@@ -95,6 +98,7 @@ export default function App() {
 
   const fallo = (texto, e) => {
     console.error(e);
+    sonarError();
     setMensaje({
       tipo: "error",
       texto: `${texto} (${e.code || e.message})`,
@@ -348,6 +352,7 @@ export default function App() {
         fecha: new Date().toLocaleDateString("es-AR"),
         socio: perfil?.invitado ? "Invitado/a" : perfil?.nombre || "Socio/a",
       });
+      sonarTicket();
       clearTimeout(temporizadorTicket.current);
       temporizadorTicket.current = setTimeout(() => setTicket(null), 3200);
       return true;
@@ -463,6 +468,7 @@ export default function App() {
   const onCalificar = async (item, valor) => {
     const anterior = item.calificacion ?? null;
     setMiLista((prev) => prev.map((i) => (i.id === item.id ? { ...i, calificacion: valor } : i)));
+    sonarEstrellas(valor);
     try {
       await calificar(uid, item.id, valor);
       ok(valor
@@ -478,6 +484,8 @@ export default function App() {
   const onFavorito = async (item) => {
     const nuevo = !item.favorito;
     setMiLista((prev) => prev.map((i) => (i.id === item.id ? { ...i, favorito: nuevo } : i)));
+    if (nuevo) sonarCorazon();
+    else sonarQuitar();
     try {
       await marcarFavorito(uid, item.id, nuevo);
       ok(nuevo ? `"${item.titulo}" está en tus favoritas ♥` : `"${item.titulo}" ya no está en tus favoritas.`);
@@ -495,6 +503,7 @@ export default function App() {
       setMiLista((prev) =>
         prev.filter((i) => i.id !== item.id)
       );
+      sonarQuitar();
 
       ok(`"${item.titulo}" se quitó de tu lista.`);
     } catch (e) {
@@ -653,6 +662,8 @@ export default function App() {
               Guardar mi lista
             </button>
           )}
+          <BotonMusica />
+          <BotonSonido />
           <button className="btn" onClick={cerrarSesion}>
             <Logout className="icono" />
             Cerrar sesión
